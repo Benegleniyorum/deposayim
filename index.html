@@ -48,7 +48,7 @@
             color: #4a5568;
             font-size: 14px;
         }
-        input, select {
+        input {
             width: 100%;
             padding: 12px;
             border: 2px solid #e2e8f0;
@@ -57,7 +57,7 @@
             font-size: 15px;
             background-color: #fff;
         }
-        input:focus, select:focus {
+        input:focus {
             border-color: #1e3799;
             outline: none;
         }
@@ -104,7 +104,6 @@
             font-weight: bold;
             text-transform: uppercase;
         }
-        /* Artı Eksi Buton Alanı */
         .qty-container {
             display: flex;
             align-items: center;
@@ -168,13 +167,7 @@
         </div>
         <div class="form-group">
             <label for="productCategory">Kategori</label>
-            <select id="productCategory">
-                <option value="Elektronik">Elektronik</option>
-                <option value="Sarf Malzeme">Sarf Malzeme</option>
-                <option value="Aksesuar">Aksesuar</option>
-                <option value="Gıda">Gıda</option>
-                <option value="Diğer">Diğer</option>
-            </select>
+            <input type="text" id="productCategory" placeholder="Örn: Kırtasiye, Gıda, Hırdavat">
         </div>
         <div class="form-group" style="flex: 0.5;">
             <label for="productQty">Başlangıç Stoku</label>
@@ -263,7 +256,7 @@
             id: Date.now().toString(),
             urun_adi: nameInput.value,
             miktar: qtyInput.value,
-            kategori: categoryInput.value
+            kategori: categoryInput.value || "Genel"
         };
 
         try {
@@ -274,6 +267,7 @@
             });
 
             nameInput.value = "";
+            categoryInput.value = "";
             qtyInput.value = "1";
             await buluttanVeriCek(); 
         } catch (error) {
@@ -285,18 +279,17 @@
     }
 
     // 3. ANLIK MİKTAR ARTTIRMA / AZALTMA (PATCH)
-    async function miktarGuncelle(id, mevcutMiktar, degisim miktar) {
+    async function miktarGuncelle(id, mevcutMiktar, degisimMiktar) {
         let yeniMiktar = parseInt(mevcutMiktar) + degisimMiktar;
-        if (yeniMiktar < 0) yeniMiktar = 0; // Stok eksiye düşmesin
+        if (yeniMiktar < 0) yeniMiktar = 0; 
 
         try {
-            // Sadece ilgili id'ye sahip satırın miktar sütununu günceller
             await fetch(`${API_URL}/id/${id}`, {
                 method: 'PATCH',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ data: { miktar: yeniMiktar.toString() } })
             });
-            await buluttanVeriCek(); // Tabloyu yenile
+            await buluttanVeriCek(); 
         } catch (error) {
             console.error("Miktar güncellenemedi:", error);
         }
