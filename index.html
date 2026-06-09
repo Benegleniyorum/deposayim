@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bulut Tabanlı Depo Sayım Sistemi</title>
+    <title>Gelişmiş Depo Otomasyonu</title>
     <style>
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -13,7 +13,7 @@
             color: #333;
         }
         .container {
-            max-width: 600px;
+            max-width: 700px;
             margin: 0 auto;
             background: white;
             padding: 30px;
@@ -24,40 +24,47 @@
             text-align: center;
             color: #1e3799;
             margin-top: 0;
+            margin-bottom: 5px;
         }
         .status {
             text-align: center;
             font-size: 14px;
-            color: #78e08f;
+            color: #2ecc71;
             font-weight: bold;
-            margin-bottom: 20px;
+            margin-bottom: 25px;
+        }
+        .form-row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
         }
         .form-group {
-            margin-bottom: 15px;
+            flex: 1;
         }
         label {
             display: block;
             margin-bottom: 6px;
             font-weight: 600;
             color: #4a5568;
+            font-size: 14px;
         }
-        input {
+        input, select {
             width: 100%;
             padding: 12px;
             border: 2px solid #e2e8f0;
             border-radius: 8px;
             box-sizing: border-box;
             font-size: 15px;
-            transition: border-color 0.2s;
+            background-color: #fff;
         }
-        input:focus {
-            border-color: #38a169;
+        input:focus, select:focus {
+            border-color: #1e3799;
             outline: none;
         }
-        button {
+        #submitBtn {
             width: 100%;
             padding: 14px;
-            background-color: #38a169;
+            background-color: #1e3799;
             color: white;
             border: none;
             border-radius: 8px;
@@ -66,10 +73,10 @@
             font-weight: bold;
             transition: background-color 0.2s;
         }
-        button:hover {
-            background-color: #2f855a;
+        #submitBtn:hover {
+            background-color: #12236e;
         }
-        button:disabled {
+        #submitBtn:disabled {
             background-color: #cbd5e0;
             cursor: not-allowed;
         }
@@ -79,13 +86,54 @@
             margin-top: 30px;
         }
         th, td {
-            padding: 14px;
+            padding: 12px;
             text-align: left;
             border-bottom: 1px solid #e2e8f0;
         }
         th {
-            background-color: #f7fafc;
+            background-color: #f8fafc;
             color: #4a5568;
+            font-size: 14px;
+        }
+        .badge {
+            background-color: #e2e8f0;
+            color: #4a5568;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        /* Artı Eksi Buton Alanı */
+        .qty-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .qty-btn {
+            background-color: #edf2f7;
+            border: 1px solid #cbd5e0;
+            color: #2d3748;
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+        .qty-btn:hover {
+            background-color: #e2e8f0;
+            border-color: #a0aec0;
+        }
+        .qty-text {
+            font-weight: bold;
+            min-width: 30px;
+            text-align: center;
+            font-size: 15px;
         }
         .delete-btn {
             background-color: #e53e3e;
@@ -113,21 +161,35 @@
     <h2>☁️ Bulut Yedeklemeli Depo Otomasyonu</h2>
     <div class="status">● Google Cloud Canlı Bağlantı Aktif</div>
     
-    <div class="form-group">
-        <label for="productName">Ürün Adı</label>
-        <input type="text" id="productName" placeholder="Örn: Kablosuz Mouse">
+    <div class="form-row">
+        <div class="form-group">
+            <label for="productName">Ürün Adı</label>
+            <input type="text" id="productName" placeholder="Örn: Kablosuz Mouse">
+        </div>
+        <div class="form-group">
+            <label for="productCategory">Kategori</label>
+            <select id="productCategory">
+                <option value="Elektronik">Elektronik</option>
+                <option value="Sarf Malzeme">Sarf Malzeme</option>
+                <option value="Aksesuar">Aksesuar</option>
+                <option value="Gıda">Gıda</option>
+                <option value="Diğer">Diğer</option>
+            </select>
+        </div>
+        <div class="form-group" style="flex: 0.5;">
+            <label for="productQty">Başlangıç Stoku</label>
+            <input type="number" id="productQty" value="1" min="0">
+        </div>
     </div>
-    <div class="form-group">
-        <label for="productQty">Stok Miktarı</label>
-        <input type="number" id="productQty" placeholder="Örn: 120" min="0">
-    </div>
-    <button id="submitBtn" onclick="urunEkle()">Buluta Kaydet ve Yedekle</button>
+    
+    <button id="submitBtn" onclick="urunEkle()">Buluta Kaydet ve Listele</button>
 
     <table id="stokTablosu">
         <thead>
             <tr>
+                <th>Kategori</th>
                 <th>Ürün Adı</th>
-                <th>Miktar</th>
+                <th>Stok Miktarı</th>
                 <th>İşlem</th>
             </tr>
         </thead>
@@ -138,10 +200,9 @@
 </div>
 
 <script>
-    // Link tırnak işaretleri içerisine alınarak hata düzeltildi
+    // Senin SheetDB API adresin
     const API_URL = "https://sheetdb.io/api/v1/h5akls88sy2sd";
 
-    // Sayfa açıldığında otomatik olarak buluttaki verileri çek
     document.addEventListener("DOMContentLoaded", buluttanVeriCek);
 
     // 1. BULUTTAN VERİLERİ OKUMA (GET)
@@ -157,15 +218,22 @@
             document.getElementById("loadingText").style.display = "none";
 
             if(veriler.length === 0 || veriler.error) {
-                liste.innerHTML = "<tr><td colspan='3' style='text-align:center; color:#a0aec0;'>Depoda ürün bulunamadı.</td></tr>";
+                liste.innerHTML = "<tr><td colspan='4' style='text-align:center; color:#a0aec0;'>Depoda ürün bulunamadı.</td></tr>";
                 return;
             }
 
             veriler.forEach(urun => {
                 const row = document.createElement("tr");
                 row.innerHTML = `
-                    <td>${urun.urun_adi}</td>
-                    <td><strong>${urun.miktar}</strong> adet</td>
+                    <td><span class="badge">${urun.kategori || 'Genel'}</span></td>
+                    <td>${urun.urun_adi || 'İsimsiz Ürün'}</td>
+                    <td>
+                        <div class="qty-container">
+                            <button class="qty-btn" onclick="miktarGuncelle('${urun.id}', '${urun.miktar}', -1)">-</button>
+                            <span class="qty-text">${urun.miktar || 0}</span>
+                            <button class="qty-btn" onclick="miktarGuncelle('${urun.id}', '${urun.miktar}', 1)">+</button>
+                        </div>
+                    </td>
                     <td><button class="delete-btn" onclick="buluttanUrunSil('${urun.id}')">Sil</button></td>
                 `;
                 liste.appendChild(row);
@@ -176,14 +244,15 @@
         }
     }
 
-    // 2. BULUTA VERİ EKLEME (POST)
+    // 2. BULUTA YENİ ÜRÜN EKLEME (POST)
     async function urunEkle() {
         const nameInput = document.getElementById("productName");
+        const categoryInput = document.getElementById("productCategory");
         const qtyInput = document.getElementById("productQty");
         const btn = document.getElementById("submitBtn");
 
         if (!nameInput.value || !qtyInput.value) {
-            alert("Lütfen tüm alanları doldurun!");
+            alert("Lütfen ürün adını ve miktarını doldurun!");
             return;
         }
 
@@ -191,9 +260,10 @@
         btn.innerText = "Buluta Gönderiliyor...";
 
         const yeniUrun = {
-            id: Date.now().toString(), // Benzersiz kimlik
+            id: Date.now().toString(),
             urun_adi: nameInput.value,
-            miktar: qtyInput.value
+            miktar: qtyInput.value,
+            kategori: categoryInput.value
         };
 
         try {
@@ -204,25 +274,43 @@
             });
 
             nameInput.value = "";
-            qtyInput.value = "";
-            await buluttanVeriCek(); // Listeyi yenile
+            qtyInput.value = "1";
+            await buluttanVeriCek(); 
         } catch (error) {
             alert("Sistemsel bir hata oluştu!");
         } finally {
             btn.disabled = false;
-            btn.innerText = "Buluta Kaydet ve Yedekle";
+            btn.innerText = "Buluta Kaydet ve Listele";
         }
     }
 
-    // 3. BULUTTAN VERİ SİLME (DELETE)
+    // 3. ANLIK MİKTAR ARTTIRMA / AZALTMA (PATCH)
+    async function miktarGuncelle(id, mevcutMiktar, degisim miktar) {
+        let yeniMiktar = parseInt(mevcutMiktar) + degisimMiktar;
+        if (yeniMiktar < 0) yeniMiktar = 0; // Stok eksiye düşmesin
+
+        try {
+            // Sadece ilgili id'ye sahip satırın miktar sütununu günceller
+            await fetch(`${API_URL}/id/${id}`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ data: { miktar: yeniMiktar.toString() } })
+            });
+            await buluttanVeriCek(); // Tabloyu yenile
+        } catch (error) {
+            console.error("Miktar güncellenemedi:", error);
+        }
+    }
+
+    // 4. BULUTTAN VERİ SİLME (DELETE)
     async function buluttanUrunSil(id) {
-        if(!confirm("Bu ürünü silmek ve buluttaki yedeğini kaldırmak istediğinize emin misiniz?")) return;
+        if(!confirm("Bu ürünü silmek istediğinize emin misiniz?")) return;
         
         try {
             await fetch(`${API_URL}/id/${id}`, {
                 method: 'DELETE'
             });
-            await buluttanVeriCek(); // Listeyi yenile
+            await buluttanVeriCek();
         } catch (error) {
             alert("Silme işlemi başarısız oldu.");
         }
